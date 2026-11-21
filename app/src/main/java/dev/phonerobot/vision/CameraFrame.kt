@@ -5,7 +5,6 @@ import android.graphics.ImageFormat
 import android.graphics.Matrix
 import androidx.camera.core.ImageProxy
 
-/** Converts all three YUV planes independently; neither row nor chroma pixel stride is assumed. */
 internal class CameraFrame {
     private var pixels = IntArray(0)
 

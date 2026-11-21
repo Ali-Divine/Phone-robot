@@ -2,7 +2,6 @@ package dev.phonerobot.vision
 
 import kotlin.math.sqrt
 
-/** Cosine matching is a convenience feature, never an authentication decision. */
 internal class FaceMatcher(
     private val dimensions: Int = 192,
     private val minimumSimilarity: Float = 0.75f,

@@ -24,7 +24,6 @@ import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.min
 
-/** Viewer coordinates: -1 left/top, +1 right/bottom. Names are only local enrolled guesses. */
 data class FaceObservation(val x: Float, val y: Float, val name: String?, val faceCount: Int)
 
 class RobotVision(
@@ -61,7 +60,7 @@ class RobotVision(
             }
         }
     }
-    // The fields below have a single owner: worker for inference, main for camera binding.
+
     private var embedder: FaceEmbedder? = null
     private var modelAttempted = false
     private var lastFrameTime = 0L
@@ -109,7 +108,6 @@ class RobotVision(
         }
     }
 
-    /** The UI must obtain explicit consent before calling this method. No photograph is persisted. */
     fun enroll(name: String): Boolean = synchronized(lock) {
         val fresh = candidate ?: return false
         if (!active || closed || !storeReady || !FaceStore.validName(name) ||
@@ -126,7 +124,6 @@ class RobotVision(
 
     fun names(): List<String> = store.snapshot().keys.sorted()
 
-    /** Throws on disk failure so the caller cannot announce a deletion that was not persisted. */
     fun forget(name: String) {
         synchronized(lock) {
             check(!closed) { "Vision is closed" }
@@ -278,7 +275,7 @@ class RobotVision(
             }
             val enrolled = store.snapshot()
             val name = embedding?.let { matcher.match(it, enrolled) }
-            // FIT_CENTER letterboxing is included; front-camera preview is mirrored, model input is not.
+
             val scale = if (viewWidth > 0 && viewHeight > 0)
                 min(viewWidth.toFloat() / bitmap.width, viewHeight.toFloat() / bitmap.height) else 1f
             val width = if (viewWidth > 0) viewWidth.toFloat() else bitmap.width.toFloat()

@@ -72,20 +72,18 @@ class RobotScreen(private val context: Context) {
         rootContainer.removeAllViews()
 
         if (isLandscape) {
-            // Horizontal Split Layout: Left is prominent Face, Right is Controls Deck
+
             val splitLayout = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 setBackgroundColor(Color.rgb(9, 19, 26))
             }
 
-            // Left: Dedicated Full-Height Robot Face
             val leftFacePane = FrameLayout(context).apply {
                 setPadding(dp(12), dp(12), dp(8), dp(12))
                 addView(face, FrameLayout.LayoutParams(-1, -1))
             }
             splitLayout.addView(leftFacePane, LinearLayout.LayoutParams(0, -1, 1.15f))
 
-            // Right: Scrollable Controls Deck
             val rightContent = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(8), dp(12), dp(16), dp(20))
@@ -112,7 +110,7 @@ class RobotScreen(private val context: Context) {
 
             rootContainer.addView(splitLayout, FrameLayout.LayoutParams(-1, -1))
         } else {
-            // Portrait Stack Layout
+
             val verticalContent = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(18), dp(12), dp(18), dp(24))

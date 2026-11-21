@@ -32,7 +32,6 @@ class RobotFaceView(context: Context) : View(context) {
     var visualMode: FaceVisualMode = FaceVisualMode.ROBOT
         set(value) { field = value; invalidate() }
 
-    // Media state
     var mediaPlaying: Boolean = true
         set(value) { field = value; invalidate() }
     var mediaTitle: String = "Music Playing"
@@ -40,7 +39,6 @@ class RobotFaceView(context: Context) : View(context) {
     var mediaProgress: Float = 0.35f
         set(value) { field = value; invalidate() }
 
-    // Timer state
     var timerRemainingSec: Int = 0
         set(value) { field = value; invalidate() }
     var timerTotalSec: Int = 0
@@ -48,13 +46,11 @@ class RobotFaceView(context: Context) : View(context) {
     var timerLabel: String = "Timer"
         set(value) { field = value; invalidate() }
 
-    // Stopwatch state
     var stopwatchElapsedMs: Long = 0L
         set(value) { field = value; invalidate() }
     var stopwatchRunning: Boolean = false
         set(value) { field = value; invalidate() }
 
-    // Touch event callbacks
     var onMediaPrev: (() -> Unit)? = null
     var onMediaPlayPause: (() -> Unit)? = null
     var onMediaNext: (() -> Unit)? = null
@@ -64,10 +60,8 @@ class RobotFaceView(context: Context) : View(context) {
     var onStopwatchReset: (() -> Unit)? = null
     var onCloseVisual: (() -> Unit)? = null
 
-    // Hit-boxes for interactive buttons
     private val buttonBoxes = mutableListOf<Pair<RectF, () -> Unit>>()
 
-    // Paints
     private val bgPaint = Paint().apply { color = Color.rgb(9, 18, 25) }
     private val eyePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val sparklePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
@@ -123,7 +117,6 @@ class RobotFaceView(context: Context) : View(context) {
             FaceVisualMode.STOPWATCH -> drawDigitalStopwatchFace(canvas, w, h)
         }
 
-        // Keep animated effects alive
         if (isAttachedToWindow && isShown && mode != "Sleeping" && mode != "Paused") {
             val delay = when {
                 visualMode == FaceVisualMode.MEDIA -> 50L
@@ -165,7 +158,7 @@ class RobotFaceView(context: Context) : View(context) {
             val cy = h * 0.40f + dy
 
             if (mode == "Sleeping") {
-                // Cute closed happy sleeping eyes: curved arc ^
+
                 val sleepPath = Path().apply {
                     val r = eyeWidth * 0.5f
                     moveTo(cx - r, cy)
@@ -175,11 +168,10 @@ class RobotFaceView(context: Context) : View(context) {
                 mouthPaint.strokeWidth = h * 0.025f
                 canvas.drawPath(sleepPath, mouthPaint)
             } else {
-                // Cute glowing eye capsules
+
                 val eyeRect = RectF(cx - eyeWidth / 2, cy - eyeHeight / 2, cx + eyeWidth / 2, cy + eyeHeight / 2)
                 canvas.drawRoundRect(eyeRect, cornerRad, cornerRad, eyePaint)
 
-                // Double kawaii catchlight sparkles inside eyes
                 if (!blink) {
                     val s1 = eyeWidth * 0.22f
                     canvas.drawCircle(cx + eyeWidth * 0.18f, cy - eyeHeight * 0.22f, s1, sparklePaint)
@@ -188,14 +180,12 @@ class RobotFaceView(context: Context) : View(context) {
                 }
             }
 
-            // Blushing cheeks
             val blushW = eyeWidth * 0.75f
             val blushH = h * 0.045f
             val blushY = cy + fullEyeHeight * 0.62f
             canvas.drawRoundRect(cx - blushW / 2, blushY - blushH / 2, cx + blushW / 2, blushY + blushH / 2, blushH / 2, blushH / 2, blushPaint)
         }
 
-        // Cute smiling mouth
         mouthPaint.color = eyeColor
         mouthPaint.strokeWidth = h * 0.022f
         val mouthY = h * 0.75f
@@ -218,37 +208,30 @@ class RobotFaceView(context: Context) : View(context) {
     private fun drawMediaControlsFace(canvas: Canvas, w: Float, h: Float) {
         val now = SystemClock.uptimeMillis()
 
-        // 1. Top Track Info & Close Button
         labelPaint.color = Color.rgb(115, 232, 210)
         labelPaint.textSize = h * 0.075f
         canvas.drawText("♪  ${mediaTitle.take(24)}  ♪", w * 0.5f, h * 0.14f, labelPaint)
 
-        // Close / Face Button (top right)
         val closeRect = RectF(w - h * 0.22f, h * 0.04f, w - h * 0.04f, h * 0.18f)
         drawButton(canvas, closeRect, "✕ Face", h * 0.045f) { onCloseVisual?.invoke() }
 
-        // 2. Animated Progress Bar on Top
         val barMargin = w * 0.08f
         val barY = h * 0.24f
         val barH = h * 0.035f
         val barW = w - barMargin * 2
 
-        // Background bar
         accentPaint.color = Color.rgb(25, 45, 58)
         accentPaint.style = Paint.Style.FILL
         canvas.drawRoundRect(barMargin, barY, barMargin + barW, barY + barH, barH / 2, barH / 2, accentPaint)
 
-        // Simulated or real progress fill
         val progress = if (mediaPlaying) (0.25f + ((now % 45000L) / 45000f) * 0.65f) else mediaProgress
         val fillW = barW * progress
         accentPaint.color = Color.rgb(90, 238, 215)
         canvas.drawRoundRect(barMargin, barY, barMargin + fillW, barY + barH, barH / 2, barH / 2, accentPaint)
 
-        // Glowing Scrubber Thumb
         sparklePaint.color = Color.WHITE
         canvas.drawCircle(barMargin + fillW, barY + barH / 2, barH * 0.9f, sparklePaint)
 
-        // Timestamps below progress bar
         textPaint.color = Color.rgb(150, 195, 205)
         textPaint.textSize = h * 0.05f
         val elapsedSec = (progress * 210).toInt()
@@ -256,7 +239,6 @@ class RobotFaceView(context: Context) : View(context) {
         canvas.drawText(curTime, barMargin + 10f, barY + barH + h * 0.065f, textPaint)
         canvas.drawText("03:30", w - barMargin - 10f, barY + barH + h * 0.065f, textPaint)
 
-        // 3. Center Dancing Equalizer Waves
         val eqBars = 9
         val eqCenterY = h * 0.52f
         val eqW = w * 0.55f
@@ -273,7 +255,6 @@ class RobotFaceView(context: Context) : View(context) {
             canvas.drawRoundRect(bRect, 8f, 8f, accentPaint)
         }
 
-        // 4. Bottom Interactive Media Control Buttons
         val btnY = h * 0.74f
         val btnH = h * 0.20f
         val btnW = w * 0.22f
@@ -281,12 +262,10 @@ class RobotFaceView(context: Context) : View(context) {
         val totalRowW = btnW * 3 + spacing * 2
         var curX = (w - totalRowW) / 2
 
-        // [ ⏮ Prev ]
         val prevRect = RectF(curX, btnY, curX + btnW, btnY + btnH)
         drawButton(canvas, prevRect, "⏮", h * 0.09f) { onMediaPrev?.invoke() }
         curX += btnW + spacing
 
-        // [ ⏯ Play / Pause ]
         val playRect = RectF(curX, btnY, curX + btnW, btnY + btnH)
         val playIcon = if (mediaPlaying) "⏸" else "▶"
         drawButton(canvas, playRect, playIcon, h * 0.09f) {
@@ -294,22 +273,19 @@ class RobotFaceView(context: Context) : View(context) {
         }
         curX += btnW + spacing
 
-        // [ ⏭ Next ]
         val nextRect = RectF(curX, btnY, curX + btnW, btnY + btnH)
         drawButton(canvas, nextRect, "⏭", h * 0.09f) { onMediaNext?.invoke() }
     }
 
     private fun drawDigitalTimerFace(canvas: Canvas, w: Float, h: Float) {
-        // Close button
+
         val closeRect = RectF(w - h * 0.22f, h * 0.04f, w - h * 0.04f, h * 0.18f)
         drawButton(canvas, closeRect, "✕ Face", h * 0.045f) { onCloseVisual?.invoke() }
 
-        // Title
         labelPaint.color = Color.rgb(255, 196, 90)
         labelPaint.textSize = h * 0.075f
         canvas.drawText("TIMER · ${timerLabel.uppercase(Locale.ROOT)}", w * 0.5f, h * 0.16f, labelPaint)
 
-        // Large glowing digital digits
         val m = timerRemainingSec / 60
         val s = timerRemainingSec % 60
         val timeStr = String.format(Locale.US, "%02d:%02d", m, s)
@@ -317,7 +293,6 @@ class RobotFaceView(context: Context) : View(context) {
         textPaint.textSize = h * 0.32f
         canvas.drawText(timeStr, w * 0.5f, h * 0.54f, textPaint)
 
-        // Countdown progress bar
         val barMargin = w * 0.12f
         val barY = h * 0.62f
         val barH = h * 0.035f
@@ -330,7 +305,6 @@ class RobotFaceView(context: Context) : View(context) {
         accentPaint.color = Color.rgb(255, 196, 90)
         canvas.drawRoundRect(barMargin, barY, barMargin + barW * frac, barY + barH, barH / 2, barH / 2, accentPaint)
 
-        // Action buttons: [+1m] and [Cancel]
         val btnY = h * 0.75f
         val btnH = h * 0.18f
         val btnW = w * 0.30f
@@ -345,17 +319,15 @@ class RobotFaceView(context: Context) : View(context) {
     }
 
     private fun drawDigitalStopwatchFace(canvas: Canvas, w: Float, h: Float) {
-        // Close button
+
         val closeRect = RectF(w - h * 0.22f, h * 0.04f, w - h * 0.04f, h * 0.18f)
         drawButton(canvas, closeRect, "✕ Face", h * 0.045f) { onCloseVisual?.invoke() }
 
-        // Title
         labelPaint.color = Color.rgb(115, 232, 210)
         labelPaint.textSize = h * 0.075f
         val statusText = if (stopwatchRunning) "STOPWATCH · RUNNING" else "STOPWATCH · PAUSED"
         canvas.drawText(statusText, w * 0.5f, h * 0.16f, labelPaint)
 
-        // Digits
         val totalSec = stopwatchElapsedMs / 1000L
         val m = totalSec / 60
         val s = totalSec % 60
@@ -366,7 +338,6 @@ class RobotFaceView(context: Context) : View(context) {
         textPaint.textSize = h * 0.28f
         canvas.drawText(timeStr, w * 0.5f, h * 0.52f, textPaint)
 
-        // Action buttons: [Pause / Resume] and [Reset]
         val btnY = h * 0.72f
         val btnH = h * 0.20f
         val btnW = w * 0.34f

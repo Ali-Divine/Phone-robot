@@ -28,7 +28,6 @@ import dev.phonerobot.vision.FaceObservation
 import java.text.DateFormat
 import java.util.Date
 
-/** Main-thread coordinator. Only explicit local commands can produce movement requests. */
 class RobotController(
     private val context: Context,
     private val speech: RobotSpeech,
@@ -52,20 +51,17 @@ class RobotController(
     private var speaking = false
     private var listening = false
 
-    // Timer state
     private val mainHandler = Handler(Looper.getMainLooper())
     private var timerEndTime = 0L
     private var timerTotalSeconds = 0
     private var timerLabel = ""
     private var timerRunnable: Runnable? = null
 
-    // Stopwatch state
     private var stopwatchRunning = false
     private var stopwatchStart = 0L
     private var stopwatchAccumulated = 0L
     private var stopwatchTicker: Runnable? = null
 
-    // Media playback state
     private var isMediaPlaying = false
 
     fun resume() {
@@ -480,7 +476,6 @@ class RobotController(
         val isExplicitBitchord = target == "bitchord"
         val isExplicitSpotify = target == "spotify"
 
-        // 1. BitChord (Primary default & prioritized)
         if (isExplicitBitchord || (!isExplicitSpotify && bitchordPkg != null)) {
             if (bitchordPkg != null) {
                 isMediaPlaying = true
@@ -499,7 +494,6 @@ class RobotController(
 
                 dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
 
-                // Keep Phone Robot in foreground so playback remains inside robot interface
                 mainHandler.postDelayed({ bringAppToFront() }, 400L)
 
                 if (!query.isNullOrBlank()) {
@@ -514,7 +508,6 @@ class RobotController(
             }
         }
 
-        // 2. Spotify
         val spotifyPkg = "com.spotify.music"
         if (target == "spotify" || isPackageInstalled(spotifyPkg)) {
             if (isPackageInstalled(spotifyPkg)) {
@@ -575,7 +568,6 @@ class RobotController(
             }
         }
 
-        // 3. YouTube Music
         val ytMusicPkg = "com.google.android.apps.youtube.music"
         if (isPackageInstalled(ytMusicPkg)) {
             val intent = context.packageManager.getLaunchIntentForPackage(ytMusicPkg)?.apply {
@@ -595,7 +587,6 @@ class RobotController(
             }
         }
 
-        // 4. Fallback system media intent
         try {
             isMediaPlaying = true
             speech.setMediaPlaying(true)

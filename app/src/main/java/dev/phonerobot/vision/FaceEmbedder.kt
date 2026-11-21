@@ -11,7 +11,6 @@ import org.tensorflow.lite.Interpreter
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** Single-worker ownership; RGB preprocessing follows the pinned upstream MobileFaceNet wrapper. */
 internal class FaceEmbedder(context: Context) : AutoCloseable {
     private val model = context.assets.open("mobile_face_net.tflite").use { input ->
         val bytes = input.readBytes()

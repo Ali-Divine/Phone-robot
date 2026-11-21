@@ -1,4 +1,1 @@
-## Example local properties template
-## Copy this to local.properties or add your keys to your existing local.properties.
-## Never commit local.properties containing real credentials to Git.
-# gemini.api.key=YOUR_GEMINI_API_KEY
+

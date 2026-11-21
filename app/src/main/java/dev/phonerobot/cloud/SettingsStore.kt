@@ -11,7 +11,6 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** Device token only. Provider credentials belong on the backend. Backups are disabled. */
 class SettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("cloud", Context.MODE_PRIVATE)
     private val alias = "phone-robot-device-token"

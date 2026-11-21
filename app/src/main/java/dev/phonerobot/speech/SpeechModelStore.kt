@@ -6,7 +6,6 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.UUID
 
-/** Copies APK assets privately; this class never downloads speech data at runtime. */
 internal object SpeechModelStore {
     private const val ASSET_ROOT = "model-en-us"
     private val requiredFiles = listOf("am/final.mdl", "conf/model.conf", "graph/HCLr.fst", "graph/Gr.fst")

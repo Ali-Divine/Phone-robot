@@ -7,7 +7,6 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileNotFoundException
 
-/** Stored in noBackupFilesDir: embeddings are never included in Android cloud backups. */
 internal class FaceStore(context: Context) {
     private val file = AtomicFile(File(context.noBackupFilesDir, "enrolled-faces-v1.json"))
     private val matcher = FaceMatcher()
@@ -15,7 +14,7 @@ internal class FaceStore(context: Context) {
 
     @Synchronized fun load() {
         val source = try {
-            file.openRead() // Allow AtomicFile to recover an interrupted write before checking existence.
+            file.openRead()
         } catch (error: FileNotFoundException) {
             if (!file.baseFile.exists() && !File(file.baseFile.path + ".bak").exists()) return
             throw error
@@ -66,7 +65,7 @@ internal class FaceStore(context: Context) {
             throw error
         }
         file.finishWrite(stream)
-        // Never call failWrite after finishWrite: legacy Android would delete the committed base.
+
         check(file.openRead().use { it.readBytes() }.contentEquals(bytes)) {
             "Face storage commit could not be verified"
         }

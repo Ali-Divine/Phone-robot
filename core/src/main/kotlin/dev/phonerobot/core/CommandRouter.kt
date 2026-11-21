@@ -83,33 +83,27 @@ object CommandRouter {
         val rawCleaned = text.trim().trimEnd('.', '!', '?').lowercase(Locale.ROOT).replace(spaces, " ")
         if (rawCleaned.isBlank()) return RobotAction.Simple(Command.EMPTY)
 
-        // Exact physical commands check first
         exactCommands[rawCleaned]?.let { return RobotAction.Simple(it) }
 
         val normalized = normalize(rawCleaned)
         val stripped = stripPrefixes(normalized)
 
-        // Check if exact commands match stripped version (e.g. "please stop" -> "stop")
         exactCommands[stripped]?.let { return RobotAction.Simple(it) }
 
-        // Help matching
         if (normalized in listOf("help", "what can you do", "commands", "show commands", "list commands", "help me") ||
             normalized.contains("what can you do") || normalized.contains("what commands")) {
             return RobotAction.Simple(Command.HELP)
         }
 
-        // Battery matching
         if (normalized.contains("battery") || normalized.contains("power level")) {
             return RobotAction.Simple(Command.BATTERY)
         }
 
-        // Face display toggle
         if (normalized in listOf("show face", "show eyes", "hide player", "hide timer", "close player", "close timer", "close stopwatch", "back to face", "robot face") ||
             normalized.contains("show face") || normalized.contains("show robot face") || normalized.contains("show eyes")) {
             return RobotAction.Simple(Command.SHOW_FACE)
         }
 
-        // Add minute to timer
         if (normalized in listOf("add a minute", "add 1 minute", "add one minute", "add minute", "plus 1 minute", "plus one minute", "+1 minute") ||
             normalized.contains("add 1 minute") || normalized.contains("add a minute") ||
             normalized.contains("add one minute") || normalized.contains("add minute") ||
@@ -117,7 +111,6 @@ object CommandRouter {
             return RobotAction.Simple(Command.TIMER_ADD_MINUTE)
         }
 
-        // Media controls (pause, play/resume, next, previous)
         if (normalized in listOf("pause music", "pause song", "stop music", "pause track", "pause the music", "stop the music", "pause playback") ||
             stripped in listOf("pause", "pause music", "pause song", "stop music", "pause the music", "stop the music", "pause playback")) {
             return RobotAction.Simple(Command.MEDIA_PAUSE)
@@ -135,7 +128,6 @@ object CommandRouter {
             return RobotAction.Simple(Command.MEDIA_PREVIOUS)
         }
 
-        // 1. Timer matching
         if ("timer" in normalized || "time me" in normalized || "countdown" in normalized ||
             "remind me in" in normalized || "reminder for" in normalized) {
             if (Regex("""\b(cancel|stop|clear|delete|reset|kill|end|turn off|shut off)\b""").containsMatchIn(normalized)) {
@@ -159,11 +151,10 @@ object CommandRouter {
                     return RobotAction.SetTimer(seconds, label)
                 }
             }
-            // If user just said "timer" or "check the timer"
+
             return RobotAction.Simple(Command.TIMER_STATUS)
         }
 
-        // 2. Stopwatch matching
         if ("stopwatch" in normalized || "stop watch" in normalized) {
             if (Regex("""\b(reset|clear|zero|restart)\b""").containsMatchIn(normalized)) {
                 return RobotAction.Simple(Command.STOPWATCH_RESET)
@@ -177,7 +168,6 @@ object CommandRouter {
             return RobotAction.Simple(Command.STOPWATCH_STATUS)
         }
 
-        // 3. Alarm matching
         if ("alarm" in normalized || "wake me" in normalized || "wake up at" in normalized) {
             val m = Regex("""(?:at|for)?\s*(\d{1,2})(?::(\d{2})|\s+(\d{2}))?\s*(am|pm|o'?clock)?""").find(normalized)
             if (m != null) {
@@ -202,7 +192,6 @@ object CommandRouter {
             }
         }
 
-        // 4. Time query matching
         val timeTriggers = listOf(
             "what time", "what's the time", "whats the time", "what is the time", "tell me the time",
             "current time", "got the time", "have the time", "know the time", "the time now",
@@ -214,7 +203,6 @@ object CommandRouter {
             return RobotAction.Simple(Command.TIME)
         }
 
-        // 5. Date / Day query matching
         val dateTriggers = listOf(
             "what day", "what's the day", "whats the day", "which day", "today's day", "day is it",
             "day is today", "what date", "what's the date", "whats the date", "which date",
@@ -228,7 +216,6 @@ object CommandRouter {
             return RobotAction.Simple(Command.DATE)
         }
 
-        // 6. Music commands (Spotify, BitChord, generic music playback & playlists)
         val isPlaylistIntent = "playlist" in normalized || "liked songs" in normalized || "favorites" in normalized
         fun extractPlaylistName(text: String): String {
             if ("liked songs" in text) return "liked songs"
@@ -290,7 +277,6 @@ object CommandRouter {
             if (artist.isNotEmpty()) return RobotAction.PlayMusic("bitchord", artist, isPlaylist = false)
         }
 
-        // 7. Open / Launch app commands
         val openMatch = Regex("""^(?:open|launch)\s+(?:the\s+app\s+|app\s+)?([a-z0-9_ -]+)$""").find(stripped)
         if (openMatch != null) {
             val appName = openMatch.groupValues[1].trim()

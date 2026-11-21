@@ -25,7 +25,6 @@ import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Continuous offline speech recognition and offline TTS with acoustic echo suppression. */
 class RobotSpeech(
     context: Context,
     private val onText: (String) -> Unit,
@@ -551,7 +550,6 @@ class RobotSpeech(
                     }
                     if (read == 0) continue
 
-                    // Adaptive soft-gain boost for sensitivity
                     for (i in 0 until read) {
                         val boosted = (samples[i] * 1.6f).toInt()
                         samples[i] = boosted.coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
@@ -591,7 +589,6 @@ class RobotSpeech(
                             }
                         }
 
-                        // Silence endpointing timeout: force-finalize if user paused for 750ms
                         if (lastPartialText.isNotEmpty() && currentTime - lastPartialTime > 750L) {
                             val text = JSONObject(recognizer.result).optString("text").trim().ifEmpty { lastPartialText }
                             recognizer.reset()
