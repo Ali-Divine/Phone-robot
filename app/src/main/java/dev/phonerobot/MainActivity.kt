@@ -236,7 +236,7 @@ class MainActivity : ComponentActivity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         }
         val token = EditText(this).apply {
-            val initialToken = if (saved.token.isNotEmpty()) saved.token else "My_API_Key"
+            val initialToken = if (saved.token.isNotEmpty() && saved.token != "My_API_Key") saved.token else BuildConfig.GEMINI_API_KEY
             setText(initialToken)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
         }

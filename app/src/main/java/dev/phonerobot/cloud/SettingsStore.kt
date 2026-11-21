@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import dev.phonerobot.BuildConfig
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -28,9 +29,13 @@ class SettingsStore(context: Context) {
     }
     fun load(): CloudSettings {
         val endpoint = prefs.getString("endpoint", "") ?: ""
-        val enabled = prefs.getBoolean("enabled", false)
+        val defaultToken = BuildConfig.GEMINI_API_KEY
         val isDirectGemini = prefs.getBoolean("is_direct_gemini", true)
-        val saved = prefs.getString("token", null) ?: return CloudSettings(endpoint, "", enabled, isDirectGemini)
+        val saved = prefs.getString("token", null)
+        if (saved == null) {
+            val enabled = prefs.getBoolean("enabled", defaultToken.isNotEmpty())
+            return CloudSettings(endpoint, defaultToken, if (defaultToken.isEmpty()) false else enabled, isDirectGemini)
+        }
         val token = runCatching {
             val bytes = Base64.decode(saved, Base64.NO_WRAP)
             require(bytes.size > 12) { "Stored token is damaged" }
@@ -44,9 +49,11 @@ class SettingsStore(context: Context) {
                 store.deleteEntry(alias)
             }
             prefs.edit().remove("token").putBoolean("enabled", false).apply()
-            ""
+            defaultToken
         }
-        return CloudSettings(endpoint, token, if (token.isEmpty()) false else enabled, isDirectGemini)
+        val effectiveToken = if (token.isNotEmpty() && token != "My_API_Key") token else defaultToken
+        val enabled = prefs.getBoolean("enabled", effectiveToken.isNotEmpty())
+        return CloudSettings(endpoint, effectiveToken, if (effectiveToken.isEmpty()) false else enabled, isDirectGemini)
     }
     fun save(settings: CloudSettings) {
         val cipher = runCatching {
