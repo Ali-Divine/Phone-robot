@@ -213,6 +213,15 @@ class RobotRulesTest {
         assertEquals(Command.SHOW_FACE, CommandRouter.parse("close timer"))
         assertEquals(Command.TIMER_ADD_MINUTE, CommandRouter.parse("add a minute"))
     }
+    @Test fun `hyphenated number words and compound timer durations parse completely`() {
+        val hyphenated = CommandRouter.parseAction("set a timer for twenty-five minutes")
+        assertTrue(hyphenated is RobotAction.SetTimer)
+        assertEquals(1500, (hyphenated as RobotAction.SetTimer).seconds)
+
+        val compound = CommandRouter.parseAction("set a timer for 1 hour and 30 minutes")
+        assertTrue(compound is RobotAction.SetTimer)
+        assertEquals(5400, (compound as RobotAction.SetTimer).seconds)
+    }
     @Test fun `stopped hardware gate rejects tracking until explicit resume`() {
         val active = MotionGate().resume()
         assertEquals(MotionTarget(0.2f, 0.4f), active.accept(0.2f, 0.4f))

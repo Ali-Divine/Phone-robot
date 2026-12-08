@@ -280,7 +280,7 @@ class RobotController(
         }
         stopwatchRunning = true
         stopwatchStart = SystemClock.elapsedRealtime()
-        onFaceVisual?.invoke(FaceVisualMode.STOPWATCH, "Stopwatch", 0, 0)
+        onFaceVisual?.invoke(FaceVisualMode.STOPWATCH, "Stopwatch", 0, 1)
         startStopwatchTicker()
         reply("Stopwatch started.")
     }

@@ -61,10 +61,10 @@ object CommandRouter {
 
         for (tens in compoundTens) {
             for (one in ones) {
-                val compound = "$tens $one"
-                if (compound in t) {
+                val pattern = Regex("""\b$tens[\s-]+$one\b""")
+                if (pattern.containsMatchIn(t)) {
                     val num = (numberWords[tens] ?: 0) + (numberWords[one] ?: 0)
-                    t = t.replace(compound, num.toString())
+                    t = t.replace(pattern, num.toString())
                 }
             }
         }
@@ -136,19 +136,24 @@ object CommandRouter {
             if (Regex("""\b(status|how much|remaining|left|how long|check|where is)\b""").containsMatchIn(normalized)) {
                 return RobotAction.Simple(Command.TIMER_STATUS)
             }
-            val m = Regex("""(\d+)\s*(second|sec|minute|min|hour|hr)s?""").find(normalized)
-            if (m != null) {
-                val count = m.groupValues[1].toIntOrNull() ?: 0
-                val unit = m.groupValues[2]
-                val seconds = when {
-                    unit.startsWith("sec") -> count
-                    unit.startsWith("min") -> count * 60
-                    unit.startsWith("hour") || unit.startsWith("hr") -> count * 3600
-                    else -> count
+            val matches = Regex("""(\d+)\s*(second|sec|minute|min|hour|hr)s?""").findAll(normalized).toList()
+            if (matches.isNotEmpty()) {
+                var seconds = 0
+                val labels = mutableListOf<String>()
+                for (m in matches) {
+                    val count = m.groupValues[1].toIntOrNull() ?: 0
+                    if (count <= 0) continue
+                    val unit = m.groupValues[2]
+                    seconds += when {
+                        unit.startsWith("sec") -> count
+                        unit.startsWith("min") -> count * 60
+                        unit.startsWith("hour") || unit.startsWith("hr") -> count * 3600
+                        else -> count
+                    }
+                    labels.add("$count $unit${if (count > 1) "s" else ""}")
                 }
                 if (seconds > 0) {
-                    val label = "$count $unit${if (count > 1) "s" else ""}"
-                    return RobotAction.SetTimer(seconds, label)
+                    return RobotAction.SetTimer(seconds, labels.joinToString(" "))
                 }
             }
 
