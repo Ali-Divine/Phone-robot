@@ -82,22 +82,7 @@ class MainActivity : ComponentActivity() {
             setCamera = { cameraWanted = it; syncCamera() })
 
         controller.onFaceVisual = { vMode, title, val1, val2 ->
-            screen.face.visualMode = vMode
-            when (vMode) {
-                FaceVisualMode.ROBOT -> Unit
-                FaceVisualMode.MEDIA -> {
-                    screen.face.mediaTitle = title
-                    screen.face.mediaPlaying = (val1 == 1) || (!title.contains("pause", ignoreCase = true) && !title.contains("stopped", ignoreCase = true))
-                }
-                FaceVisualMode.TIMER -> {
-                    screen.face.timerLabel = title
-                    screen.face.timerRemainingSec = val1
-                    screen.face.timerTotalSec = val2
-                }
-                FaceVisualMode.STOPWATCH -> {
-                    screen.face.stopwatchRunning = val2 == 1
-                }
-            }
+            applyFaceVisual(screen.face, vMode, title, val1, val2)
         }
         controller.onStopwatchTick = { elapsedMs, running ->
             screen.face.stopwatchElapsedMs = elapsedMs
@@ -340,5 +325,32 @@ class MainActivity : ComponentActivity() {
             if (controller.settings.isDirectGemini) "Gemini Direct" else "Backend Server"
         } else "off"
         screen.privacy.text = "Local camera + voice · AI $aiStatus · No servos connected"
+    }
+
+    companion object {
+        internal fun applyFaceVisual(
+            face: dev.phonerobot.ui.RobotFaceView,
+            vMode: FaceVisualMode,
+            title: String,
+            val1: Int,
+            val2: Int,
+        ) {
+            face.visualMode = vMode
+            when (vMode) {
+                FaceVisualMode.ROBOT -> Unit
+                FaceVisualMode.MEDIA -> {
+                    face.mediaTitle = title
+                    face.mediaPlaying = (val1 == 1)
+                }
+                FaceVisualMode.TIMER -> {
+                    face.timerLabel = title
+                    face.timerRemainingSec = val1
+                    face.timerTotalSec = val2
+                }
+                FaceVisualMode.STOPWATCH -> {
+                    face.stopwatchRunning = val2 == 1
+                }
+            }
+        }
     }
 }
